@@ -53,6 +53,22 @@ https://teleheartbeat.izzul.xyz/telegram/webhook
 
 That hostname must point to PC1 through a public HTTPS route such as Cloudflare Tunnel. After saving, click `Set Webhook`.
 
+On PC1, run the tunnel from the batch menu:
+
+```text
+run-cluster.bat
+Choose 5
+```
+
+Create this DNS record in Cloudflare for `izzul.xyz`:
+
+```text
+Type: CNAME
+Name: teleheartbeat
+Target: 46066613-6f1f-4722-bcff-adc2644a4530.cfargotunnel.com
+Proxy: enabled
+```
+
 ## NSSM Service Install
 
 NSSM is the recommended service wrapper for this MVP because it is simple and predictable.

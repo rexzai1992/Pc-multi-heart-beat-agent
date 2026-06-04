@@ -21,6 +21,7 @@ Then choose:
 - `1` on PC1 for the control plane and setup UI.
 - `2` on PC2 for the AI worker.
 - `3` on PC3 for the web worker.
+- `5` on PC1 to run the Telegram webhook tunnel.
 
 Manual startup:
 
@@ -53,6 +54,15 @@ https://teleheartbeat.izzul.xyz/telegram/webhook
 ```
 
 Click `Set Webhook`, then send `/start` to the bot to show the control buttons.
+
+Cloudflare DNS record needed:
+
+```text
+Type: CNAME
+Name: teleheartbeat
+Target: 46066613-6f1f-4722-bcff-adc2644a4530.cfargotunnel.com
+Proxy: enabled
+```
 
 Submit a test job:
 

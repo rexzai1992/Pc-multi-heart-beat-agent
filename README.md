@@ -46,6 +46,8 @@ http://127.0.0.1:8000/setup
 
 Use it to edit PC addresses, worker status ports, Telegram settings, and test each PC connection.
 
+After enabling Telegram in `/setup`, restart PC1 and send `/start` to the bot to show the control buttons.
+
 Submit a test job:
 
 ```bash

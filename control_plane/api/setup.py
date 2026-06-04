@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from shared.config import AppConfig, write_config
+from control_plane.telegram_bot.bot import TelegramBotService
 
 router = APIRouter()
 
@@ -56,6 +57,7 @@ def save_setup_config(request: Request, body: ConfigPayload) -> dict[str, Any]:
     request.app.state.cluster_state._seed_nodes()
     request.app.state.scheduler.config = config
     request.app.state.job_router.config = config
+    request.app.state.telegram_bot.config = config
     return {"ok": True, "message": "config.yaml saved"}
 
 
@@ -221,6 +223,7 @@ SETUP_HTML = """<!doctype html>
         <button class="secondary" onclick="testTelegram(false)">Test Bot</button>
         <button class="secondary" onclick="testTelegram(true)">Send Test Message</button>
       </div>
+      <div class="status" style="margin-top:8px">After saving, restart PC1 and send /start to the bot to see the action buttons.</div>
       <pre id="telegram_result"></pre>
     </section>
     <section>
@@ -329,4 +332,3 @@ SETUP_HTML = """<!doctype html>
   </script>
 </body>
 </html>"""
-

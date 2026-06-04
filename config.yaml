@@ -1,0 +1,62 @@
+cluster:
+  control_plane_host: "0.0.0.0"
+  control_plane_port: 8000
+  database_path: "cluster_state.sqlite3"
+  timezone: "Asia/Kuala_Lumpur"
+
+safety:
+  heartbeat_interval_seconds: 5
+  metrics_interval_seconds: 10
+  heartbeat_unstable_after_seconds: 30
+  restart_after_continuous_failure_seconds: 60
+  restart_window_seconds: 600
+  max_restarts_per_window: 1
+  max_failed_restarts_before_cooldown: 3
+  failure_window_seconds: 600
+  max_failures_before_cooldown: 5
+  cooldown_seconds: 1800
+  command_rate_limit_seconds: 5
+  gpu_route_away_percent: 85
+  job_retry_limit: 1
+  reconnect_backoff_seconds: [1, 2, 5, 10, 30]
+
+telegram:
+  enabled: false
+  bot_token: null
+  bot_token_env: "TELEGRAM_BOT_TOKEN"
+  allowed_user_ids: []
+
+nodes:
+  pc1:
+    role: "control_plane"
+    display_name: "PC1 Control Plane"
+    address: "127.0.0.1"
+    allow_jobs: false
+    agent_http_enabled: false
+    agent_http_port: 8000
+    off_hours: null
+    service_commands: {}
+  pc2:
+    role: "ai_worker"
+    display_name: "PC2 RTX 5070 AI Worker"
+    address: "192.168.1.22"
+    allow_jobs: true
+    agent_http_enabled: true
+    agent_http_port: 8012
+    off_hours:
+      start: "22:00"
+      end: "08:00"
+    service_commands:
+      restart: "nssm restart PcClusterAgentPc2"
+  pc3:
+    role: "web_worker"
+    display_name: "PC3 GTX 1070 Ti Web Worker"
+    address: "192.168.1.23"
+    allow_jobs: true
+    agent_http_enabled: true
+    agent_http_port: 8013
+    off_hours:
+      start: "22:00"
+      end: "08:00"
+    service_commands:
+      restart: "nssm restart PcClusterAgentPc3"

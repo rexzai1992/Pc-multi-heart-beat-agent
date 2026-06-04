@@ -1,0 +1,23 @@
+[project]
+name = "pc-multi-heart-beat-agent"
+version = "0.1.0"
+description = "Stable MVP control plane and worker agents for a 3-PC GPU cluster."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+  "websockets>=12.0",
+  "httpx>=0.26",
+]
+
+[project.optional-dependencies]
+telegram = ["python-telegram-bot>=21.0"]
+windows-service = ["pywin32>=306; platform_system == 'Windows'"]
+test = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+

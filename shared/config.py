@@ -56,6 +56,9 @@ class TelegramConfig(BaseModel):
     bot_token: str | None = None
     bot_token_env: str = "TELEGRAM_BOT_TOKEN"
     allowed_user_ids: list[int] = Field(default_factory=list)
+    delivery_mode: str = "webhook"
+    webhook_url: str = "https://teleheartbeat.izzul.xyz/telegram/webhook"
+    webhook_secret: str | None = None
 
 
 class AppConfig(BaseModel):

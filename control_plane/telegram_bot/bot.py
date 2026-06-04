@@ -35,9 +35,42 @@ class TelegramBotService:
     def start(self) -> None:
         if not telegram_enabled(self.config):
             return
+        if self.config.telegram.delivery_mode != "polling":
+            print(f"[telegram] webhook mode enabled: {self.config.telegram.webhook_url}")
+            return
         if self._task and not self._task.done():
             return
         self._task = asyncio.create_task(self._poll_loop())
+
+    async def process_webhook_update(self, update: dict[str, Any]) -> None:
+        self.token = telegram_token(self.config)
+        if not telegram_enabled(self.config):
+            raise RuntimeError("Telegram is not enabled or token is missing")
+        assert self.token
+        base_url = f"https://api.telegram.org/bot{self.token}"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            await self._handle_update(client, base_url, update)
+
+    async def set_webhook(self, drop_pending_updates: bool = False) -> dict[str, Any]:
+        self.token = telegram_token(self.config)
+        if not self.token:
+            raise RuntimeError("Telegram token is missing")
+        payload: dict[str, Any] = {
+            "url": self.config.telegram.webhook_url,
+            "drop_pending_updates": drop_pending_updates,
+            "allowed_updates": ["message", "callback_query"],
+        }
+        if self.config.telegram.webhook_secret:
+            payload["secret_token"] = self.config.telegram.webhook_secret
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            return await self._api(client, f"https://api.telegram.org/bot{self.token}", "setWebhook", payload)
+
+    async def get_webhook_info(self) -> dict[str, Any]:
+        self.token = telegram_token(self.config)
+        if not self.token:
+            raise RuntimeError("Telegram token is missing")
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            return await self._api(client, f"https://api.telegram.org/bot{self.token}", "getWebhookInfo", {})
 
     async def stop(self) -> None:
         self._stop.set()
@@ -208,4 +241,3 @@ class TelegramBotService:
                 age = f"{round((utcnow() - node.last_heartbeat_at).total_seconds(), 1)}s ago"
             lines.append(f"{node.node_id}: {node.state}, heartbeat {age}")
         return "Heartbeats\n" + "\n".join(lines)
-

@@ -25,6 +25,9 @@ telegram:
   bot_token: null
   bot_token_env: "TELEGRAM_BOT_TOKEN"
   allowed_user_ids: []
+  delivery_mode: "webhook"
+  webhook_url: "https://teleheartbeat.izzul.xyz/telegram/webhook"
+  webhook_secret: null
 
 nodes:
   pc1:

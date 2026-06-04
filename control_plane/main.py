@@ -3,7 +3,7 @@ from __future__ import annotations
 import uvicorn
 from fastapi import FastAPI
 
-from control_plane.api import jobs, nodes, setup
+from control_plane.api import jobs, nodes, setup, telegram
 from control_plane.router.job_router import JobRouter
 from control_plane.scheduler.engine import SchedulerEngine
 from control_plane.state.cluster_state import ClusterState
@@ -33,6 +33,7 @@ def create_app(config_path: str = "config.yaml") -> FastAPI:
     app.include_router(nodes.router)
     app.include_router(jobs.router)
     app.include_router(setup.router)
+    app.include_router(telegram.router)
     app.include_router(heartbeat.router)
     app.include_router(ws_jobs.router)
     app.include_router(logs.router)

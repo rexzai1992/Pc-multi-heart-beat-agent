@@ -15,4 +15,10 @@ Important fields:
 
 Telegram bot token can be saved as `telegram.bot_token` from `/setup`, or read from the environment variable named by `telegram.bot_token_env`.
 
-After enabling Telegram and saving config, restart PC1 and send `/start` to the bot. The bot shows buttons for status, heartbeat, nodes, jobs, restart PC2/PC3, and run PC2/PC3 test jobs.
+For no-polling Telegram setup, use webhook mode:
+
+```text
+https://teleheartbeat.izzul.xyz/telegram/webhook
+```
+
+The domain must resolve publicly and forward HTTPS traffic to PC1. After enabling Telegram and saving config, click `Set Webhook` in `/setup`, then send `/start` to the bot. The bot shows buttons for status, heartbeat, nodes, jobs, restart PC2/PC3, and run PC2/PC3 test jobs.

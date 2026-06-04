@@ -45,6 +45,14 @@ http://PC1-IP:8000/setup
 
 Save the real PC2 and PC3 addresses, confirm each worker status port, then press the Test button for each PC. The test checks recent heartbeat and the worker-local HTTP `/status` endpoint.
 
+For Telegram without polling, set Webhook mode in `/setup` and use:
+
+```text
+https://teleheartbeat.izzul.xyz/telegram/webhook
+```
+
+That hostname must point to PC1 through a public HTTPS route such as Cloudflare Tunnel. After saving, click `Set Webhook`.
+
 ## NSSM Service Install
 
 NSSM is the recommended service wrapper for this MVP because it is simple and predictable.

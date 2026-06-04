@@ -51,6 +51,8 @@ def save_setup_config(request: Request, body: ConfigPayload) -> dict[str, Any]:
     current: AppConfig = request.app.state.config
     if not config.telegram.bot_token:
         config.telegram.bot_token = current.telegram.bot_token
+    if not config.telegram.webhook_secret:
+        config.telegram.webhook_secret = current.telegram.webhook_secret
     write_config(config)
     request.app.state.config = config
     request.app.state.cluster_state.config = config
@@ -217,13 +219,23 @@ SETUP_HTML = """<!doctype html>
         <label>Bot Token <input id="bot_token" type="password" placeholder="Leave blank to keep current token"></label>
         <label>Token Env <input id="bot_token_env"></label>
         <label>Allowed User IDs <input id="allowed_user_ids" placeholder="123,456"></label>
+        <label>Mode
+          <select id="telegram_delivery_mode">
+            <option value="webhook">Webhook</option>
+            <option value="polling">Polling</option>
+          </select>
+        </label>
+        <label>Webhook URL <input id="telegram_webhook_url"></label>
+        <label>Webhook Secret <input id="telegram_webhook_secret" type="password" placeholder="Optional"></label>
       </div>
       <div class="actions" style="margin-top:12px">
         <label>Test Chat ID <input id="telegram_chat_id" placeholder="Optional for sendMessage"></label>
         <button class="secondary" onclick="testTelegram(false)">Test Bot</button>
         <button class="secondary" onclick="testTelegram(true)">Send Test Message</button>
+        <button class="secondary" onclick="setTelegramWebhook()">Set Webhook</button>
+        <button class="secondary" onclick="getTelegramWebhookInfo()">Webhook Info</button>
       </div>
-      <div class="status" style="margin-top:8px">After saving, restart PC1 and send /start to the bot to see the action buttons.</div>
+      <div class="status" style="margin-top:8px">Webhook mode uses https://teleheartbeat.izzul.xyz/telegram/webhook. Save config, Set Webhook, then send /start to the bot.</div>
       <pre id="telegram_result"></pre>
     </section>
     <section>
@@ -267,6 +279,9 @@ SETUP_HTML = """<!doctype html>
       document.getElementById('telegram_enabled').checked = currentConfig.telegram.enabled;
       document.getElementById('bot_token_env').value = currentConfig.telegram.bot_token_env;
       document.getElementById('allowed_user_ids').value = (currentConfig.telegram.allowed_user_ids || []).join(',');
+      document.getElementById('telegram_delivery_mode').value = currentConfig.telegram.delivery_mode || 'webhook';
+      document.getElementById('telegram_webhook_url').value = currentConfig.telegram.webhook_url || 'https://teleheartbeat.izzul.xyz/telegram/webhook';
+      document.getElementById('telegram_webhook_secret').value = '';
       document.getElementById('nodes').innerHTML = Object.entries(currentConfig.nodes).map(([id, node]) => nodeRow(id, node)).join('');
       document.getElementById('save_status').textContent = data.config.telegram.bot_token_configured ? 'Telegram token is configured.' : '';
     }
@@ -280,6 +295,9 @@ SETUP_HTML = """<!doctype html>
       config.telegram.bot_token = document.getElementById('bot_token').value || null;
       config.telegram.bot_token_env = document.getElementById('bot_token_env').value;
       config.telegram.allowed_user_ids = document.getElementById('allowed_user_ids').value.split(',').map(v => v.trim()).filter(Boolean).map(Number);
+      config.telegram.delivery_mode = document.getElementById('telegram_delivery_mode').value;
+      config.telegram.webhook_url = document.getElementById('telegram_webhook_url').value;
+      config.telegram.webhook_secret = document.getElementById('telegram_webhook_secret').value || null;
       document.querySelectorAll('[data-node]').forEach(row => {
         const id = row.dataset.node;
         const node = config.nodes[id];
@@ -326,6 +344,14 @@ SETUP_HTML = """<!doctype html>
         headers: {'content-type': 'application/json'},
         body: JSON.stringify({send_test_message: send, chat_id: document.getElementById('telegram_chat_id').value || null})
       });
+      document.getElementById('telegram_result').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    async function setTelegramWebhook() {
+      const res = await fetch('/api/setup/telegram/webhook/set', {method: 'POST'});
+      document.getElementById('telegram_result').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+    async function getTelegramWebhookInfo() {
+      const res = await fetch('/api/setup/telegram/webhook/info');
       document.getElementById('telegram_result').textContent = JSON.stringify(await res.json(), null, 2);
     }
     loadConfig();

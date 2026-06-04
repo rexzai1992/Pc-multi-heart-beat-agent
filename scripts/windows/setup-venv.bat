@@ -6,40 +6,48 @@ echo.
 echo Preparing Python virtual environment...
 echo.
 
-set "PYTHON_CMD="
+call :find_python
 
-where py >nul 2>nul
-if %errorlevel%==0 (
-  py -3.11 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
-  if not errorlevel 1 set "PYTHON_CMD=py -3.11"
+if not defined PYTHON_CMD (
+  echo No suitable Python 3.11+ runtime found.
+  echo.
+  echo Trying to install Python 3.11 with winget...
+  echo.
 
-  if not defined PYTHON_CMD (
-    py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
-    if not errorlevel 1 set "PYTHON_CMD=py -3"
+  where winget >nul 2>nul
+  if errorlevel 1 (
+    echo winget was not found on this Windows PC.
+    echo.
+    echo Install Python 3.11 or newer manually from:
+    echo   https://www.python.org/downloads/windows/
+    echo.
+    echo Then close this window and run run-cluster.bat again.
+    pause
+    exit /b 1
   )
 
-  if not defined PYTHON_CMD (
-    py -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
-    if not errorlevel 1 set "PYTHON_CMD=py"
+  winget install --id Python.Python.3.11 --exact --source winget --accept-package-agreements --accept-source-agreements
+  if errorlevel 1 (
+    echo.
+    echo Python installation failed.
+    echo You can install it manually with:
+    echo   winget install Python.Python.3.11
+    echo.
+    pause
+    exit /b 1
   )
+
+  echo.
+  echo Python install finished. Detecting Python again...
+  echo.
+  call :find_python
 )
 
 if not defined PYTHON_CMD (
-  where python >nul 2>nul
-  if %errorlevel%==0 (
-    python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
-    if not errorlevel 1 set "PYTHON_CMD=python"
-  )
-)
-
-if not defined PYTHON_CMD (
-  echo No suitable Python runtime found.
+  echo Python was installed, but this shell cannot find it yet.
   echo.
-  echo Install Python 3.11 or newer, then run this again.
-  echo Recommended install command:
-  echo   winget install Python.Python.3.11
-  echo.
-  echo If Python is already installed, close this window and open a new Command Prompt.
+  echo Close this window, open a new Command Prompt, and run:
+  echo   run-cluster.bat
   echo.
   pause
   exit /b 1
@@ -69,3 +77,32 @@ echo.
 echo Environment is ready.
 echo.
 endlocal
+exit /b 0
+
+:find_python
+set "PYTHON_CMD="
+
+where py >nul 2>nul
+if %errorlevel%==0 (
+  py -3.11 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
+  if not errorlevel 1 set "PYTHON_CMD=py -3.11"
+
+  if not defined PYTHON_CMD (
+    py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
+    if not errorlevel 1 set "PYTHON_CMD=py -3"
+  )
+
+  if not defined PYTHON_CMD (
+    py -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
+    if not errorlevel 1 set "PYTHON_CMD=py"
+  )
+)
+
+if not defined PYTHON_CMD (
+  where python >nul 2>nul
+  if %errorlevel%==0 (
+    python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)" >nul 2>nul
+    if not errorlevel 1 set "PYTHON_CMD=python"
+  )
+)
+exit /b 0

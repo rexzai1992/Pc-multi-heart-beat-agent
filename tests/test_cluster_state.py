@@ -25,6 +25,14 @@ def test_heartbeat_timeout_marks_unstable(tmp_path):
     assert state.get_node("pc2").state == NodeState.UNSTABLE
 
 
+def test_workers_start_unknown_until_first_heartbeat(tmp_path):
+    state = ClusterState(make_config(tmp_path))
+
+    assert state.get_node("pc1").state == NodeState.HEALTHY
+    assert state.get_node("pc2").state == NodeState.UNKNOWN
+    assert state.get_node("pc3").state == NodeState.UNKNOWN
+
+
 def test_restart_rate_limit(tmp_path):
     state = ClusterState(make_config(tmp_path))
 
@@ -63,6 +71,7 @@ def test_command_rate_limiting(tmp_path):
     config = make_config(tmp_path)
     state = ClusterState(config)
     router = JobRouter(config, state)
+    state.record_heartbeat(HeartbeatMessage(node_id="pc2"))
     router.submit(JobCreate(type=JobType.RUN_SCRIPT, target_node="pc2"))
     router.submit(JobCreate(type=JobType.RUN_SCRIPT, target_node="pc2"))
 
@@ -71,6 +80,17 @@ def test_command_rate_limiting(tmp_path):
 
     assert first is not None
     assert second is None
+
+
+def test_unknown_node_refuses_job(tmp_path):
+    config = make_config(tmp_path)
+    state = ClusterState(config)
+    router = JobRouter(config, state)
+
+    record = router.submit(JobCreate(type=JobType.RUN_SCRIPT, target_node="pc2"))
+
+    assert record.status == JobStatus.COOLDOWN
+    assert "UNKNOWN" in (record.last_error or "")
 
 
 def test_unstable_node_refuses_job(tmp_path):

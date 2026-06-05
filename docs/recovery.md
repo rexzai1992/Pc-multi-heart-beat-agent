@@ -19,6 +19,7 @@
 
 The circuit breaker protects the WLAN cluster from restart loops and overloaded GPUs:
 
+- `UNKNOWN`: node has never connected yet; no new jobs.
 - `HEALTHY`: node can receive jobs.
 - `DEGRADED`: node is alive but should not receive new work.
 - `UNSTABLE`: heartbeat failure or health failure; no new jobs.

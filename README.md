@@ -89,6 +89,7 @@ curl -X POST http://127.0.0.1:8000/run \
 
 ## Safety Defaults
 
+- Workers start as `UNKNOWN` until the first heartbeat arrives.
 - Heartbeat every 5 seconds.
 - Missing heartbeat for 30 seconds marks the node `UNSTABLE`.
 - Restart is allowed only after 60 seconds continuous failure for automated flows.

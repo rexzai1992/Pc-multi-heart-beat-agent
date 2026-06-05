@@ -96,13 +96,27 @@ class ClusterState:
                     (node_id, state, role, display_name, metrics_json)
                     VALUES (?, ?, ?, ?, ?)
                     """,
-                    (node_id, NodeState.HEALTHY.value, node.role, node.display_name, "{}"),
+                    (node_id, self._initial_state_for_role(node.role).value, node.role, node.display_name, "{}"),
                 )
                 self._conn.execute(
                     "UPDATE nodes SET role = ?, display_name = ? WHERE node_id = ?",
                     (node.role, node.display_name, node_id),
                 )
+                if node.role != "control_plane":
+                    self._conn.execute(
+                        """
+                        UPDATE nodes
+                        SET state = ?
+                        WHERE node_id = ? AND last_heartbeat_at IS NULL AND state = ?
+                        """,
+                        (NodeState.UNKNOWN.value, node_id, NodeState.HEALTHY.value),
+                    )
         self.evaluate_timeouts(now=dt(now) or utcnow())
+
+    def _initial_state_for_role(self, role: str) -> NodeState:
+        if role == "control_plane":
+            return NodeState.HEALTHY
+        return NodeState.UNKNOWN
 
     def record_heartbeat(self, message: HeartbeatMessage) -> NodeSnapshot:
         node_cfg = self.config.nodes[message.node_id]
@@ -152,6 +166,14 @@ class ClusterState:
                         changed.append(self.get_node(row["node_id"]))
                     continue
                 last = dt(row["last_heartbeat_at"])
+                if not last:
+                    if state == NodeState.HEALTHY and row["role"] != "control_plane":
+                        self._conn.execute(
+                            "UPDATE nodes SET state = ? WHERE node_id = ?",
+                            (NodeState.UNKNOWN.value, row["node_id"]),
+                        )
+                        changed.append(self.get_node(row["node_id"]))
+                    continue
                 if last and now - last > timedelta(seconds=safety.heartbeat_unstable_after_seconds):
                     unstable_since = dt(row["unstable_since"]) or now
                     self._conn.execute(
@@ -343,7 +365,7 @@ class ClusterState:
     def assignable(self, node_id: str) -> tuple[bool, str]:
         self.evaluate_timeouts()
         node = self.get_node(node_id)
-        if node.state in {NodeState.UNSTABLE, NodeState.COOLDOWN, NodeState.DISABLED}:
+        if node.state in {NodeState.UNKNOWN, NodeState.UNSTABLE, NodeState.COOLDOWN, NodeState.DISABLED}:
             return False, f"node state is {node.state}"
         if node.state == NodeState.DEGRADED:
             return False, "node is degraded"

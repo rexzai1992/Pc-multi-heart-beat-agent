@@ -4,6 +4,7 @@ from enum import StrEnum
 
 
 class NodeState(StrEnum):
+    UNKNOWN = "UNKNOWN"
     HEALTHY = "HEALTHY"
     DEGRADED = "DEGRADED"
     UNSTABLE = "UNSTABLE"

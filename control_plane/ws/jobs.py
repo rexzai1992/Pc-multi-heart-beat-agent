@@ -31,7 +31,6 @@ async def jobs_ws(websocket: WebSocket, node_id: str):
                 else:
                     state.complete_job(result)
             else:
-                await websocket.send_json({"type": "idle"})
                 await asyncio.sleep(1)
     except WebSocketDisconnect:
         return

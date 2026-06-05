@@ -26,6 +26,7 @@ class WorkerAgent:
         self.base_ws_url = f"ws://{config.cluster.control_plane_host}:{config.cluster.control_plane_port}"
         if config.cluster.control_plane_host == "0.0.0.0":
             self.base_ws_url = f"ws://127.0.0.1:{config.cluster.control_plane_port}"
+        print(f"[{self.node_id}] control plane websocket base: {self.base_ws_url}")
 
     async def run_forever(self) -> None:
         tasks = [self._heartbeat_loop(), self._jobs_loop()]

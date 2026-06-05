@@ -32,10 +32,13 @@ if "%SERVICE_CHOICE%"=="1" (
   exit /b 1
 )
 
+set /p CONTROL_PLANE_HOST="Enter PC1 LAN IP or hostname for this service [127.0.0.1]: "
+if "%CONTROL_PLANE_HOST%"=="" set "CONTROL_PLANE_HOST=127.0.0.1"
+
 echo Installing %SERVICE_NAME%...
 nssm install %SERVICE_NAME% "%CD%\.venv\Scripts\python.exe"
 nssm set %SERVICE_NAME% AppDirectory "%CD%"
-nssm set %SERVICE_NAME% AppParameters -m agent.main --node-id %NODE_ID%
+nssm set %SERVICE_NAME% AppParameters -m agent.main --node-id %NODE_ID% --control-plane-host %CONTROL_PLANE_HOST%
 nssm set %SERVICE_NAME% Start SERVICE_AUTO_START
 nssm start %SERVICE_NAME%
 

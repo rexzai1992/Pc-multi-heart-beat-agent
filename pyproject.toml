@@ -10,6 +10,7 @@ dependencies = [
   "PyYAML>=6.0",
   "websockets>=12.0",
   "httpx>=0.26",
+  "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
